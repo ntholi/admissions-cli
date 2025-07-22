@@ -109,6 +109,7 @@ class Student(Base):
 
     id = Column(String, primary_key=True, default=generate_nanoid)
     no = Column(Integer, nullable=False, default=0)
+    std_no = Column(Integer)
     surname = Column(String, nullable=False, index=True)
     names = Column(String, nullable=False, index=True)
     candidate_no = Column(String, index=True)
@@ -140,7 +141,6 @@ class StudentInfo(Base):
     student_id = Column(
         String, ForeignKey("students.id", ondelete="CASCADE"), nullable=False
     )
-    std_no = Column(Integer)
     national_id = Column(String, nullable=False, index=True)
     reference = Column(String)
     name = Column(String, nullable=False, index=True)
