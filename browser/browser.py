@@ -11,14 +11,18 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
+from sqlalchemy.orm import Session
 from urllib3.exceptions import InsecureRequestWarning
 
-from browser.payloads import (add_semester_payload, add_update_payload,
-                              create_student_payload, register_program_payload,
-                              student_details_payload)
+from browser.payloads import (
+    add_semester_payload,
+    add_update_payload,
+    create_student_payload,
+    register_program_payload,
+    student_details_payload,
+)
 from constants import CURRENT_TERM
-from models import Student
-from program_data import Program
+from models import Program, Student
 
 logging.basicConfig()
 logger = logging.getLogger(__name__)
@@ -55,11 +59,14 @@ class Browser:
     url = f"{BASE_URL}/login.php"
     logged_in = False
     session: requests.Session | None = None
+    db_session: Session | None = None
 
-    def __new__(cls):
+    def __new__(cls, db_session: Session | None = None):
         if cls._instance is None:
             cls._instance = super(Browser, cls).__new__(cls)
             cls._instance.load_session()
+        if db_session:
+            cls._instance.db_session = db_session
         return cls._instance
 
     def load_session(self):
@@ -151,7 +158,10 @@ class Browser:
     def create_student(self, std: Student) -> str | None:
         logger.info("Creating student...")
         url = f"{BASE_URL}/r_studentadd.php"
-        std_id = self.find_student(names=std.name, national_id=std.national_id)
+        std_id = self.find_student(
+            names=f"{std.surname} {std.names}",
+            national_id=std.student_info.national_id if std.student_info else "",
+        )
         if std_id:
             logger.info(f"Student already exists, student number: {std_id}")
             return std_id
@@ -162,7 +172,10 @@ class Browser:
         response = self.post(url, payload)
         if "Successful" in response.text:
             logger.info("Student created successfully")
-            return self.find_student(std.national_id, std.name)
+            return self.find_student(
+                f"{std.surname} {std.names}",
+                std.student_info.national_id if std.student_info else "",
+            )
         else:
             logger.error("Failed to create student")
             return None
@@ -198,8 +211,10 @@ class Browser:
         response = self.fetch(f"{BASE_URL}/r_stdprogramadd.php")
         page = BeautifulSoup(response.text, "lxml")
         form = page.select_one("form")
+        if not self.db_session:
+            raise ValueError("Database session is required")
         payload = get_form_payload(form) | register_program_payload(
-            std_no, program_code
+            std_no, program_code, self.db_session
         )
         response = self.post(f"{BASE_URL}/r_stdprogramadd.php", payload)
         std_program_id = self.get_std_program_id(response, program_code)
@@ -222,11 +237,14 @@ class Browser:
         response = self.fetch(f"{BASE_URL}/r_stdsemesteradd.php")
         page = BeautifulSoup(response.text, "lxml")
         form = page.select_one("form")
+        if not self.db_session:
+            raise ValueError("Database session is required")
         payload = get_form_payload(form) | add_semester_payload(
             std_program_id=std_program_id,
             semester_id=self.read_semester_id(form, program),
             program_code=program.code,
             term=term,
+            db=self.db_session,
         )
         response = self.post(f"{BASE_URL}/r_stdsemesteradd.php", payload)
         std_semester_id = self.get_id_for(response, term)

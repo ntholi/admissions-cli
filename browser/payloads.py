@@ -1,8 +1,9 @@
 import datetime
 
+from sqlalchemy.orm import Session
+
 from constants import CURRENT_TERM, INTAKE_DATE
-from models import Student
-from program_data import get_program
+from models import Program, Student
 
 
 def format_date(date):
@@ -13,70 +14,79 @@ def format_date(date):
 def create_student_payload(student: Student) -> dict:
     program = student.program
     if not program:
-        raise ValueError("Program not found for student: ", student.name)
+        raise ValueError("Program not found for student: ", student.names)
 
     return {
         "x_InstitutionID": "1",
         "x_OthChgID": "OthChg0502",
         "x_IntakeDateCode": INTAKE_DATE,
-        "x_StudentName": student.name,
-        "x_StudentNo": student.national_id,
+        "x_StudentName": f"{student.surname} {student.names}",
+        "x_StudentNo": student.student_info.national_id if student.student_info else "",
         "x_StudentStatus": "Active",
-        "x_opSchoolID": program.school_id,
-        "x_opProgramID": program.program_id,
+        "x_opSchoolID": 1,
+        "x_opProgramID": program.id,
         "x_opTermCode": CURRENT_TERM,
         "x_CountryCode": "LSO",
-        "x_StdContactNo": student.phone1,
-        "x_StdContactNo2": student.phone2,
-        "x_StdEmail": student.email,
+        "x_StdContactNo": (
+            student.student_info.phone1
+            if student.student_info
+            else student.phone_number
+        ),
+        "x_StdContactNo2": student.student_info.phone2 if student.student_info else "",
+        "x_StdEmail": student.student_info.email if student.student_info else "",
         "btnAction": "Add",
     }
 
 
 def student_details_payload(std_no: str, std: Student) -> dict:
-    if std.gender.upper() == "MALE":
+    student_info = std.student_info
+    if not student_info:
+        raise ValueError("Student info not found for student")
+
+    if student_info.gender.value.upper() == "MALE":
         gender = "M"
-    elif std.gender.upper() == "FEMALE":
+    elif student_info.gender.value.upper() == "FEMALE":
         gender = "F"
     else:
         gender = "U"
-    if std.marital_status.upper() == "SINGLE":
+
+    if student_info.marital_status.value.upper() == "SINGLE":
         marital_status = "S"
-    elif std.marital_status.upper() == "MARRIED":
+    elif student_info.marital_status.value.upper() == "MARRIED":
         marital_status = "M"
     else:
         marital_status = "U"
 
     return {
         "x_DateApplied": today(),
-        "x_BirthDate": format_date(std.date_of_birth),
+        "x_BirthDate": student_info.date_of_birth.strftime("%Y-%m-%d"),
         "x_OfferTypeCode": "Full Acceptance",
-        "x_ReligionCode": std.religion,
+        "x_ReligionCode": student_info.religion.value,
         "x_RaceCode": "African",
         "x_Nationality": "LSO",
         "x_Sex": gender,
         "x_MaritalStatus": marital_status,
         "x_CampusCode": "Lesotho",
         "x_StudentID": std_no,
-        "x_EmergencyRelation": std.next_of_kin_relationship,
-        "x_EmergencyContact": std.next_of_kin_name,
-        "x_EmergencyNo": std.next_of_kin_phone,
+        "x_EmergencyRelation": student_info.next_of_kin_relationship.value,
+        "x_EmergencyContact": student_info.next_of_kin_name,
+        "x_EmergencyNo": student_info.next_of_kin_phone,
         "btnAction": "Add",
     }
 
 
-def register_program_payload(std_no: str, program_code: str) -> dict:
-    program = get_program(program_code)
+def register_program_payload(std_no: str, program_code: str, db: Session) -> dict:
+    program = db.query(Program).filter(Program.code == program_code).first()
     if not program:
         raise ValueError("Program with code not found, code: ", program_code)
     return {
         "a_add": "A",
         "x_StudentID": std_no,
         "x_StdProgRegDate": today(),
-        "x_ProgramID": program.program_id,
+        "x_ProgramID": program.id,
         "x_ProgramIntakeDate": INTAKE_DATE,
         "x_TermCode": CURRENT_TERM,
-        "x_StructureID": program.version,
+        "x_StructureID": 1,
         "x_ProgStreamCode": "Normal",
         "x_ProgramStatus": "Active",
         "btnAction": "Add",
@@ -84,17 +94,17 @@ def register_program_payload(std_no: str, program_code: str) -> dict:
 
 
 def add_semester_payload(
-    std_program_id: int, program_code: str, term: str, semester_id: str
+    std_program_id: int, program_code: str, term: str, semester_id: str, db: Session
 ) -> dict:
-    program = get_program(program_code)
+    program = db.query(Program).filter(Program.code == program_code).first()
     if not program:
         raise ValueError("Program with code not found, code: ", program_code)
     return {
         "x_StdProgramID": std_program_id,
-        "x_SchoolID": program.school_id,
-        "x_ProgramID": program.program_id,
+        "x_SchoolID": 1,
+        "x_ProgramID": program.id,
         "x_TermCode": term,
-        "x_StructureID": program.version,
+        "x_StructureID": 1,
         "x_SemesterID": semester_id,
         "x_CampusCode": "Lesotho",
         "x_StdSemCAFDate": today(),

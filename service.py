@@ -4,10 +4,7 @@ from rich import print
 from sqlalchemy.orm import Session
 
 from browser import Browser
-from models import Student
-from program_data import Program
-
-browser = Browser()
+from models import Program, Student
 
 
 class RegisterService:
@@ -17,40 +14,56 @@ class RegisterService:
         self.student = student
         self.program = program
 
-    def clean_and_validate_name(self, name: str) -> str | None:
+    def clean_and_validate_name(
+        self, surname: str, names: str
+    ) -> tuple[str, str] | None:
         """Clean and validate a student name.
-        
+
         Returns:
-            str | None: The cleaned name if valid, None if invalid
+            tuple[str, str] | None: The cleaned (surname, names) if valid, None if invalid
         """
-        if not name or not isinstance(name, str):
+        if (
+            not surname
+            or not isinstance(surname, str)
+            or not names
+            or not isinstance(names, str)
+        ):
             return None
-            
-        # Split name into parts and clean each part
-        name_parts = name.strip().split()
-        
-        # Validate that we have at least two names
-        if len(name_parts) < 2:
+
+        # Clean and validate surname
+        surname_parts = surname.strip().split()
+        if len(surname_parts) < 1:
             return None
-            
-        # Convert each part to title case
-        cleaned_parts = [part.strip().title() for part in name_parts]
-        return " ".join(cleaned_parts)
+        cleaned_surname = " ".join([part.strip().title() for part in surname_parts])
+
+        # Clean and validate names
+        names_parts = names.strip().split()
+        if len(names_parts) < 1:
+            return None
+        cleaned_names = " ".join([part.strip().title() for part in names_parts])
+
+        return (cleaned_surname, cleaned_names)
 
     def register_student(self):
         try:
             # Clean and validate the student name first
-            cleaned_name = self.clean_and_validate_name(self.student.name)
-            if not cleaned_name:
-                print(f"❌ Invalid student name: {self.student.name}. Name must contain at least two words.")
+            cleaned_names = self.clean_and_validate_name(
+                self.student.surname, self.student.names
+            )
+            if not cleaned_names:
+                print(
+                    f"❌ Invalid student name: {self.student.surname} {self.student.names}. Names must not be empty."
+                )
                 return
-                
-            # Update the student name with the cleaned version
-            self.student.name = cleaned_name
-            
-            browser = Browser()
+
+            # Update the student names with the cleaned version
+            cleaned_surname, cleaned_names_part = cleaned_names
+            self.student.surname = cleaned_surname
+            self.student.names = cleaned_names_part
+
+            browser = Browser(self.db)
             browser.check_logged_in()
-            
+
             print(f"\nProcessing student registration...")
             std_no = browser.create_student(self.student)
             if not std_no:
@@ -78,7 +91,7 @@ class RegisterService:
             browser.add_update(std_no)
             self.save_student_number(id=self.student.id, std_num=std_no)
             print(f"✅ Completed registration for student [{std_no}]")
-            
+
         except Exception as e:
             print(f"❌ Registration failed: {str(e)}")
             traceback.print_exc()

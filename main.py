@@ -39,12 +39,14 @@ def register_students(level: ProgramLevel):
     print(f"\nProcessing {total_students} pending student(s)...\n")
 
     for index, student in enumerate(students, 1):
-        print(f"[{index}/{total_students}] Processing student: {student.name}")
+        print(
+            f"[{index}/{total_students}] Processing student: {student.surname} {student.names}"
+        )
         try:
             program = student.program
             if not program:
                 print(
-                    f"⚠️  Error: Program not found for student {student.name} (Reference: {student.reference})"
+                    f"⚠️  Error: Program not found for student {student.surname} {student.names} (Reference: {student.reference})"
                 )
                 continue
 
@@ -52,7 +54,9 @@ def register_students(level: ProgramLevel):
             service.register_student()
 
         except Exception as e:
-            print(f"❌ Failed to register {student.name}: {str(e)}\n")
+            print(
+                f"❌ Failed to register {student.surname} {student.names}: {str(e)}\n"
+            )
 
 
 def main():
