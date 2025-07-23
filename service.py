@@ -14,52 +14,39 @@ class RegisterService:
         self.student = student
         self.program = program
 
-    def clean_and_validate_name(
-        self, surname: str, names: str
-    ) -> tuple[str, str] | None:
+    def clean_and_validate_name(self, name: str) -> str | None:
         """Clean and validate a student name.
 
         Returns:
-            tuple[str, str] | None: The cleaned (surname, names) if valid, None if invalid
+            str | None: The cleaned name if valid, None if invalid
         """
-        if (
-            not surname
-            or not isinstance(surname, str)
-            or not names
-            or not isinstance(names, str)
-        ):
+        if not name or not isinstance(name, str):
             return None
 
-        # Clean and validate surname
-        surname_parts = surname.strip().split()
-        if len(surname_parts) < 1:
+        name_parts = name.strip().split()
+        if len(name_parts) < 1:
             return None
-        cleaned_surname = " ".join([part.strip().title() for part in surname_parts])
 
-        # Clean and validate names
-        names_parts = names.strip().split()
-        if len(names_parts) < 1:
-            return None
-        cleaned_names = " ".join([part.strip().title() for part in names_parts])
-
-        return (cleaned_surname, cleaned_names)
+        cleaned_name = " ".join([part.strip().title() for part in name_parts])
+        return cleaned_name
 
     def register_student(self):
         try:
-            # Clean and validate the student name first
-            cleaned_names = self.clean_and_validate_name(
-                self.student.surname, self.student.names
-            )
-            if not cleaned_names:
+            student_info = self.student.student_info
+            if not student_info:
+                print(f"❌ Student info not found for student: {self.student.id}")
+                return
+
+            # Clean and validate the student name from StudentInfo
+            cleaned_name = self.clean_and_validate_name(student_info.name)
+            if not cleaned_name:
                 print(
-                    f"❌ Invalid student name: {self.student.surname} {self.student.names}. Names must not be empty."
+                    f"❌ Invalid student name: {student_info.name}. Name must not be empty."
                 )
                 return
 
-            # Update the student names with the cleaned version
-            cleaned_surname, cleaned_names_part = cleaned_names
-            self.student.surname = cleaned_surname
-            self.student.names = cleaned_names_part
+            # Update the student info name with the cleaned version
+            student_info.name = cleaned_name
 
             browser = Browser(self.db)
             browser.check_logged_in()

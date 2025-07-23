@@ -14,26 +14,29 @@ def format_date(date):
 def create_student_payload(student: Student) -> dict:
     program = student.program
     if not program:
-        raise ValueError("Program not found for student: ", student.names)
+        raise ValueError(
+            "Program not found for student: ",
+            student.student_info.name if student.student_info else "Unknown",
+        )
+
+    student_info = student.student_info
+    if not student_info:
+        raise ValueError("Student info not found for student")
 
     return {
         "x_InstitutionID": "1",
         "x_OthChgID": "OthChg0502",
         "x_IntakeDateCode": INTAKE_DATE,
-        "x_StudentName": f"{student.surname} {student.names}",
-        "x_StudentNo": student.student_info.national_id if student.student_info else "",
+        "x_StudentName": student_info.name,
+        "x_StudentNo": student_info.national_id,
         "x_StudentStatus": "Active",
         "x_opSchoolID": 1,
         "x_opProgramID": program.id,
         "x_opTermCode": CURRENT_TERM,
         "x_CountryCode": "LSO",
-        "x_StdContactNo": (
-            student.student_info.phone1
-            if student.student_info
-            else student.phone_number
-        ),
-        "x_StdContactNo2": student.student_info.phone2 if student.student_info else "",
-        "x_StdEmail": student.student_info.email if student.student_info else "",
+        "x_StdContactNo": student_info.phone1,
+        "x_StdContactNo2": student_info.phone2 if student_info.phone2 else "",
+        "x_StdEmail": student_info.email,
         "btnAction": "Add",
     }
 
