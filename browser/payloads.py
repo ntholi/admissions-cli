@@ -80,8 +80,11 @@ def student_details_payload(std_no: str, std: Student) -> dict:
 
 def register_program_payload(std_no: str, program_code: str, db: Session) -> dict:
     program = db.query(Program).filter(Program.code == program_code).first()
-    if not program:
-        raise ValueError("Program with code not found, code: ", program_code)
+    if not program or not program.structure_id:
+        raise ValueError(
+            "Program with code not found, or missing structure id, code: ",
+            program_code,
+        )
     return {
         "a_add": "A",
         "x_StudentID": std_no,
@@ -89,7 +92,7 @@ def register_program_payload(std_no: str, program_code: str, db: Session) -> dic
         "x_ProgramID": program.id,
         "x_ProgramIntakeDate": INTAKE_DATE,
         "x_TermCode": CURRENT_TERM,
-        "x_StructureID": 1,
+        "x_StructureID": program.structure_id,
         "x_ProgStreamCode": "Normal",
         "x_ProgramStatus": "Active",
         "btnAction": "Add",
@@ -100,14 +103,17 @@ def add_semester_payload(
     std_program_id: int, program_code: str, term: str, semester_id: str, db: Session
 ) -> dict:
     program = db.query(Program).filter(Program.code == program_code).first()
-    if not program:
-        raise ValueError("Program with code not found, code: ", program_code)
+
+    if not program or not program.structure_id:
+        raise ValueError(
+            "Program with code not found, or missing structure id, code: ", program_code
+        )
     return {
         "x_StdProgramID": std_program_id,
         "x_SchoolID": 1,
         "x_ProgramID": program.id,
         "x_TermCode": term,
-        "x_StructureID": 1,
+        "x_StructureID": program.structure_id,
         "x_SemesterID": semester_id,
         "x_CampusCode": "Lesotho",
         "x_StdSemCAFDate": today(),

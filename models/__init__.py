@@ -90,7 +90,7 @@ class Program(Base):
     faculty_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("faculties.id", ondelete="CASCADE"), nullable=False
     )
-
+    structure_id: Mapped[int] = mapped_column(Integer, nullable=False)
     faculty = relationship("Faculty", back_populates="programs")
     students = relationship(
         "Student", back_populates="program", cascade="all, delete-orphan"
