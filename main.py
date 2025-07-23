@@ -1,5 +1,5 @@
 from config.database import SessionLocal
-from models import ProgramLevel, Student, StudentInfo
+from models import Program, ProgramLevel, Student, StudentInfo
 from service import RegisterService
 
 
@@ -15,11 +15,12 @@ def get_students(level: ProgramLevel):
     db = get_db()
     return (
         db.query(Student)
+        .join(Program)
         .filter(
-            Student.program.level == level,
+            Program.level == level,
             Student.std_no.is_(None),
             Student.accepted == True,
-            Student.student_info.is_not(None),
+            Student.student_info != None,
         )
         .limit(1)
         .all()
