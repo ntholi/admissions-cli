@@ -26,25 +26,54 @@ def register_students(level: ProgramLevel):
             return
 
         total_students = len(students)
-        print(f"\nProcessing {total_students} pending student(s)...\n")
+        print(f"\nProcessing {total_students} pending student(s) in chunks of 20...\n")
 
-        for index, student in enumerate(students, 1):
+        chunk_size = 20
+        for chunk_start in range(0, total_students, chunk_size):
+            chunk_end = min(chunk_start + chunk_size, total_students)
+            chunk_students = students[chunk_start:chunk_end]
+            chunk_number = (chunk_start // chunk_size) + 1
+
             print(
-                f"[{index}/{total_students}] Processing student: {student.student_info.name}"
+                f"=== Processing Chunk {chunk_number} ({len(chunk_students)} students) ==="
             )
-            try:
-                program = student.program
-                if not program:
+
+            registered_student_numbers = []
+
+            for index, student in enumerate(chunk_students, 1):
+                global_index = chunk_start + index
+                print(
+                    f"[{global_index}/{total_students}] Processing student: {student.student_info.name}"
+                )
+                try:
+                    program = student.program
+                    if not program:
+                        print(
+                            f"⚠️  Error: Program not found for student {student.student_info.name} (Reference: {student.reference})"
+                        )
+                        continue
+
+                    service = RegisterService(db, student, program)
+                    service.register_student()
+
+                    db.refresh(student)
+                    if student.std_no:
+                        registered_student_numbers.append(str(student.std_no))
+
+                except Exception as e:
                     print(
-                        f"⚠️  Error: Program not found for student {student.student_info.name} (Reference: {student.reference})"
+                        f"❌ Failed to register {student.student_info.name}: {str(e)}\n"
                     )
-                    continue
 
-                service = RegisterService(db, student, program)
-                service.register_student()
+            if registered_student_numbers:
+                print(f"\n🎓 Chunk {chunk_number} - Registered Student Numbers:")
+                print(" ".join(registered_student_numbers))
+            else:
+                print(
+                    f"\n❌ Chunk {chunk_number} - No students were successfully registered"
+                )
 
-            except Exception as e:
-                print(f"❌ Failed to register {student.student_info.name}: {str(e)}\n")
+            print(f"=== Completed Chunk {chunk_number} ===\n")
 
     finally:
         db.close()
