@@ -25,18 +25,6 @@ class ProgramLevel(enum.Enum):
     degree = "degree"
 
 
-class Status(enum.Enum):
-    Admitted = "Admitted"
-    Wait_Listed = "Wait Listed"
-    Private = "Private"
-    DQ = "DQ"
-
-
-class Sponsor(enum.Enum):
-    higher_life = "Higher Life"
-    other = "Other"
-
-
 class NextOfKinRelationship(enum.Enum):
     Father = "Father"
     Mother = "Mother"
@@ -111,9 +99,9 @@ class Student(Base):
     names: Mapped[str] = mapped_column(String, nullable=False, index=True)
     candidate_no: Mapped[Optional[str]] = mapped_column(String, index=True)
     receipt_no: Mapped[Optional[str]] = mapped_column(String, index=True)
-    sponsor: Mapped[Optional[Sponsor]] = mapped_column()
+    sponsor: Mapped[Optional[str]] = mapped_column(String)
     phone_number: Mapped[str] = mapped_column(String, nullable=False, index=True)
-    status: Mapped[Status] = mapped_column(nullable=False)
+    status: Mapped[str] = mapped_column(String, nullable=False)
     accepted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     reference: Mapped[Optional[str]] = mapped_column(String, index=True)
     program_id: Mapped[int] = mapped_column(
