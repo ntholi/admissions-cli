@@ -159,7 +159,7 @@ class Browser:
         logger.info("Creating student...")
         url = f"{BASE_URL}/r_studentadd.php"
         std_id = self.find_student(
-            names=f"{std.surname} {std.names}",
+            names=f"{std.student_info.name}",
             national_id=std.student_info.national_id if std.student_info else "",
         )
         if std_id:
