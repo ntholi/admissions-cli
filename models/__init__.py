@@ -97,6 +97,7 @@ class Student(Base):
     std_no: Mapped[Optional[int]] = mapped_column(Integer)
     surname: Mapped[str] = mapped_column(String, nullable=False, index=True)
     names: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    semester: Mapped[Optional[str]] = mapped_column(String)
     candidate_no: Mapped[Optional[str]] = mapped_column(String, index=True)
     receipt_no: Mapped[Optional[str]] = mapped_column(String, index=True)
     sponsor: Mapped[Optional[str]] = mapped_column(String)

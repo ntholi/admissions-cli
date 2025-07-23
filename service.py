@@ -69,7 +69,9 @@ class RegisterService:
                 return
 
             print(f"✅ Registered program {self.program.code}")
-            std_semester_id = browser.add_semester(std_program_id, self.program)
+            std_semester_id = browser.add_semester(
+                std_program_id, self.program, self.student
+            )
             if not std_semester_id:
                 print("❌ Failed to add semester")
                 return

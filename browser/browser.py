@@ -226,7 +226,9 @@ class Browser:
         else:
             logger.error("Failed to register student into program")
 
-    def add_semester(self, std_program_id: int, program: Program) -> int | None:
+    def add_semester(
+        self, std_program_id: int, program: Program, student: Student
+    ) -> int | None:
         logger.info(f"Adding semester for student '{std_program_id}'")
         url = f"{BASE_URL}/r_stdsemesterlist.php?showmaster=1&StdProgramID={std_program_id}"
         term = CURRENT_TERM
@@ -241,7 +243,7 @@ class Browser:
             raise ValueError("Database session is required")
         payload = get_form_payload(form) | add_semester_payload(
             std_program_id=std_program_id,
-            semester_id=self.read_semester_id(form, program),
+            semester_id=self.read_semester_id(form, program, student),
             program_code=program.code,
             term=term,
             db=self.db_session,
@@ -293,10 +295,10 @@ class Browser:
         self.post(f"{BASE_URL}/s_updateadd.php", payload)
 
     @staticmethod
-    def read_semester_id(form: Tag | None, program: Program):
+    def read_semester_id(form: Tag | None, program: Program, student: Student):
         if not form:
             raise ValueError("Form cannot be None")
-        target = "Year 1 Sem 1"
+        target = student.semester or "Year 1 Sem 1"
         sem_options = form.select("#x_SemesterID option")
         for option in sem_options:
             option_str = option.get_text(strip=True)
@@ -304,7 +306,7 @@ class Browser:
                 return option.attrs["value"]
 
         raise ValueError(
-            f"semester_id cannot be empty was expecting 'Year 1 Sem 1' but not found"
+            f"semester_id cannot be empty was expecting '{target}' but not found"
         )
 
     @staticmethod
