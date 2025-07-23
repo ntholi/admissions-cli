@@ -62,7 +62,7 @@ def student_details_payload(std_no: str, std: Student) -> dict:
 
     return {
         "x_DateApplied": today(),
-        "x_BirthDate": student_info.date_of_birth.strftime("%Y-%m-%d"),
+        "x_BirthDate": format_date(student_info.date_of_birth),
         "x_OfferTypeCode": "Full Acceptance",
         "x_ReligionCode": student_info.religion.value,
         "x_RaceCode": "African",
