@@ -15,7 +15,6 @@ from sqlalchemy import (
 )
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
-from sqlalchemy.sql import func
 
 Base = declarative_base()
 
@@ -75,10 +74,6 @@ class Faculty(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     code: Mapped[str] = mapped_column(String, nullable=False)
     name: Mapped[str] = mapped_column(String, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
-    updated_at: Mapped[Optional[datetime]] = mapped_column(
-        DateTime, onupdate=func.now()
-    )
 
     programs = relationship(
         "Program", back_populates="faculty", cascade="all, delete-orphan"
@@ -94,10 +89,6 @@ class Program(Base):
     level: Mapped[ProgramLevel] = mapped_column(nullable=False)
     faculty_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("faculties.id", ondelete="CASCADE"), nullable=False
-    )
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
-    updated_at: Mapped[Optional[datetime]] = mapped_column(
-        DateTime, onupdate=func.now()
     )
 
     faculty = relationship("Faculty", back_populates="programs")
@@ -127,10 +118,6 @@ class Student(Base):
     reference: Mapped[Optional[str]] = mapped_column(String, index=True)
     program_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("programs.id", ondelete="CASCADE"), nullable=False
-    )
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
-    updated_at: Mapped[Optional[datetime]] = mapped_column(
-        DateTime, onupdate=func.now()
     )
 
     program = relationship("Program", back_populates="students")

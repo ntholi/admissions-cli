@@ -13,7 +13,7 @@ def get_db():
 def display_accepted_students():
     db = get_db()
 
-    students = db.query(Student).filter(Student.accepted == True).limit(10).all()
+    students = db.query(Student).filter(Student.accepted == True).limit(1).all()
 
     if not students:
         print("No accepted students found.")
@@ -26,7 +26,7 @@ def display_accepted_students():
     print("-" * 80)
 
     for student in students:
-        print(f"{student.names:<40} {student.reference:<20} {student.std_no:<20}")
+        print(f"{student.names:<40} {student.reference:<20} {student.std_no}")
 
 
 def main():
