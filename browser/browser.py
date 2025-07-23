@@ -173,8 +173,8 @@ class Browser:
         if "Successful" in response.text:
             logger.info("Student created successfully")
             return self.find_student(
-                f"{std.student_info.name}",
-                std.student_info.national_id if std.student_info else "",
+                names=f"{std.student_info.name}",
+                national_id=std.student_info.national_id if std.student_info else "",
             )
         else:
             logger.error("Failed to create student")
