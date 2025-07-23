@@ -1,3 +1,5 @@
+import time
+
 from sqlalchemy.orm import joinedload
 
 from config.database import SessionLocal
@@ -26,9 +28,11 @@ def register_students(level: ProgramLevel):
             return
 
         total_students = len(students)
-        print(f"\nProcessing {total_students} pending student(s) in chunks of 20...\n")
+        print(f"\nProcessing {total_students} pending student(s) in chunks of 30...\n")
 
-        chunk_size = 20
+        chunk_size = 30
+        total_chunks = (total_students + chunk_size - 1) // chunk_size
+
         for chunk_start in range(0, total_students, chunk_size):
             chunk_end = min(chunk_start + chunk_size, total_students)
             chunk_students = students[chunk_start:chunk_end]
@@ -67,13 +71,21 @@ def register_students(level: ProgramLevel):
 
             if registered_student_numbers:
                 print(f"\n🎓 Chunk {chunk_number} - Registered Student Numbers:")
-                print(" ".join(registered_student_numbers))
+                print(
+                    "poetry run registry pull students ",
+                    " ".join(registered_student_numbers),
+                )
             else:
                 print(
                     f"\n❌ Chunk {chunk_number} - No students were successfully registered"
                 )
 
             print(f"=== Completed Chunk {chunk_number} ===\n")
+
+            if chunk_number < total_chunks:
+                print("⏳ Pausing for 1 minute before processing next chunk...")
+                time.sleep(60)
+                print("✅ Resuming processing...\n")
 
     finally:
         db.close()
