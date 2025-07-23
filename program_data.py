@@ -84,15 +84,6 @@ def get_program(code: str) -> Program | None:
     return next((program for program in __data if program.code == code), None)
 
 
-def program_from_reference(reference: str | None) -> Program | None:
-    if not reference:
-        raise ValueError("Reference cannot be empty")
-    code = reference.split("-")[1].upper()
-    if code in ["CITT", "CTM"]:
-        code = "CITM"
-    return get_program(code)
-
-
 def get_program_names(faculty: str | None) -> List[str]:
     if not faculty:
         return [program.name for program in __data]

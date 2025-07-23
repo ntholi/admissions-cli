@@ -2,7 +2,7 @@ import datetime
 
 from constants import CURRENT_TERM, INTAKE_DATE
 from models import Student
-from program_data import get_program, program_from_reference
+from program_data import get_program
 
 
 def format_date(date):
@@ -11,9 +11,9 @@ def format_date(date):
 
 
 def create_student_payload(student: Student) -> dict:
-    program = program_from_reference(student.reference)
+    program = student.program
     if not program:
-        raise ValueError("Program extracted from reference: ", student.reference)
+        raise ValueError("Program not found for student: ", student.name)
 
     return {
         "x_InstitutionID": "1",

@@ -1,5 +1,6 @@
 from config.database import SessionLocal
-from models import Student
+from models import ProgramLevel, Student, StudentInfo
+from service import RegisterService
 
 
 def get_db():
@@ -10,27 +11,51 @@ def get_db():
         db.close()
 
 
-def display_accepted_students():
+def get_students(level: ProgramLevel):
     db = get_db()
+    return (
+        db.query(Student)
+        .filter(
+            Student.program.level == level,
+            Student.std_no.is_(None),
+            Student.accepted == True,
+            Student.student_info.is_not(None),
+        )
+        .limit(1)
+        .all()
+    )
 
-    students = db.query(Student).filter(Student.accepted == True).limit(1).all()
+
+def register_students(level: ProgramLevel):
+    db = get_db()
+    students = get_students(level)
 
     if not students:
-        print("No accepted students found.")
+        print("No pending student registrations found.")
         return
 
     total_students = len(students)
-    print(f"\nDisplaying first {total_students} accepted student(s):\n")
+    print(f"\nProcessing {total_students} pending student(s)...\n")
 
-    print(f"{'Name':<40} {'Reference':<20} {'Student Number':<20}")
-    print("-" * 80)
+    for index, student in enumerate(students, 1):
+        print(f"[{index}/{total_students}] Processing student: {student.name}")
+        try:
+            program = student.program
+            if not program:
+                print(
+                    f"⚠️  Error: Program not found for student {student.name} (Reference: {student.reference})"
+                )
+                continue
 
-    for student in students:
-        print(f"{student.names:<40} {student.reference:<20} {student.std_no}")
+            service = RegisterService(db, student, program)
+            service.register_student()
+
+        except Exception as e:
+            print(f"❌ Failed to register {student.name}: {str(e)}\n")
 
 
 def main():
-    display_accepted_students()
+    register_students(ProgramLevel.diploma)
 
 
 if __name__ == "__main__":
