@@ -19,6 +19,13 @@ def create_student_payload(student: Student) -> dict:
             student.student_info.name if student.student_info else "Unknown",
         )
 
+    faculty = program.faculty
+    if not faculty:
+        raise ValueError(
+            "Faculty not found for program: ",
+            program.name if program else "Unknown",
+        )
+
     student_info = student.student_info
     if not student_info:
         raise ValueError("Student info not found for student")
@@ -30,7 +37,7 @@ def create_student_payload(student: Student) -> dict:
         "x_StudentName": student_info.name,
         "x_StudentNo": student_info.national_id,
         "x_StudentStatus": "Active",
-        "x_opSchoolID": 1,
+        "x_opSchoolID": faculty.id,
         "x_opProgramID": program.id,
         "x_opTermCode": CURRENT_TERM,
         "x_CountryCode": "LSO",
@@ -108,9 +115,17 @@ def add_semester_payload(
         raise ValueError(
             "Program with code not found, or missing structure id, code: ", program_code
         )
+
+    faculty = program.faculty
+    if not faculty:
+        raise ValueError(
+            "Faculty not found for program: ",
+            program.name if program else "Unknown",
+        )
+
     return {
         "x_StdProgramID": std_program_id,
-        "x_SchoolID": 1,
+        "x_SchoolID": faculty.id,
         "x_ProgramID": program.id,
         "x_TermCode": term,
         "x_StructureID": program.structure_id,

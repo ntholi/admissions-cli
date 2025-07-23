@@ -13,7 +13,10 @@ def register_students(level: ProgramLevel):
         students = (
             db.query(Student)
             .join(Program)
-            .options(joinedload(Student.student_info), joinedload(Student.program))
+            .options(
+                joinedload(Student.student_info),
+                joinedload(Student.program).joinedload(Program.faculty),
+            )
             .filter(
                 Program.level == level,
                 Student.std_no.is_(None),
