@@ -19,6 +19,7 @@ def register_students(level: ProgramLevel):
             )
             .filter(
                 Program.level == level,
+                Program.structure_id.in_([529, 530, 520, 504, 527]),
                 Student.std_no.is_(None),
                 Student.accepted == True,
                 Student.student_info != None,
@@ -95,7 +96,7 @@ def register_students(level: ProgramLevel):
 
 
 def main():
-    register_students(ProgramLevel.diploma)
+    register_students(ProgramLevel.degree)
 
 
 if __name__ == "__main__":
