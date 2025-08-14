@@ -1,4 +1,5 @@
 import time
+from typing import Optional
 
 from sqlalchemy.orm import joinedload
 
@@ -7,7 +8,7 @@ from models import Program, ProgramLevel, Student
 from service import RegisterService
 
 
-def register_students(level: ProgramLevel):
+def register_students():
     db = SessionLocal()
     try:
         students = (
@@ -18,8 +19,8 @@ def register_students(level: ProgramLevel):
                 joinedload(Student.program).joinedload(Program.faculty),
             )
             .filter(
-                Program.level == level,
-                Program.structure_id.in_([529, 530, 520, 504, 527]),
+                # Program.level == level,
+                # Program.structure_id.in_([489]),
                 Student.std_no.is_(None),
                 Student.accepted == True,
                 Student.student_info != None,
@@ -96,7 +97,7 @@ def register_students(level: ProgramLevel):
 
 
 def main():
-    register_students(ProgramLevel.degree)
+    register_students()
 
 
 if __name__ == "__main__":

@@ -79,7 +79,7 @@ class RegisterService:
             browser.add_modules(std_semester_id)
             browser.add_update(std_no)
             self.save_student_number(id=self.student.id, std_num=std_no)
-            print(f"✅ Completed registration for student [{std_no}]")
+            print(f"✅ Completed registration for student [{std_no}]\n")
 
         except Exception as e:
             print(f"❌ Registration failed: {str(e)}")
@@ -91,6 +91,6 @@ class RegisterService:
             student.std_no = std_num
             self.db.add(student)
             self.db.commit()
-            print(f"✅ Saved student number {std_num} for student {id}\n")
+            print(f"✅ Saved student number {std_num} for student {id}")
         else:
-            print(f"❌ Student with id {id} not found in database")
+            print(f"❌ Student with id {id} not found in database\n")
