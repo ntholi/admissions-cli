@@ -51,7 +51,7 @@ class RegisterService:
             browser = Browser(self.db)
             browser.check_logged_in()
 
-            print(f"\nProcessing student registration...")
+            print(f"Processing student registration...")
             std_no = browser.create_student(self.student)
             if not std_no:
                 print("❌ Failed to create student record")
